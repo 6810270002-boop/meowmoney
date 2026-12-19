@@ -1,112 +1,193 @@
-"use client";
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+'use client';
+
+import { useState, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [tab, setTab] = useState<'login' | 'register'>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const handleSubmit = async (e: React.FormEvent) => {
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError("");
-    if (!email.trim() || !password.trim()) {
-      setError("กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน");
-      return;
-    }
+    setError('');
+    setMessage('');
     setLoading(true);
+
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
+      const endpoint = tab === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const payload = tab === 'login' ? { email, password } : { name, email, password };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
+
       const data = await res.json();
+
       if (!res.ok) {
-        setError(data.message || "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-        setLoading(false);
+        setError(data.error || 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง');
         return;
       }
-      router.push("/dashboard");
-      router.refresh();
+
+      if (tab === 'register') {
+        setMessage('สมัครสมาชิกสำเร็จ เข้าสู่ระบบได้เลย');
+        setTab('login');
+        setPassword('');
+      } else {
+        router.push('/dashboard');
+        router.refresh();
+      }
     } catch {
-      setError("เกิดข้อผิดพลาดในการเชื ่อมต่อระบบ");
+      setError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+    } finally {
       setLoading(false);
     }
   };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#C3423C] px-4 py-10 text-[#5C5539]">
-      <div className="w-full max-w-md rounded-3xl border-2 border-[#644F37]/20 bg-[#FEF6E1] p-7 shadow-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#5C5539] bg
-[#C3423C] text-lg font-extrabold text-[#FEF6E1]">
-            (=^･ω･^=)
+    <div className="min-h-screen grid grid-cols-1 md:grid-cols-[1.05fr_1fr] bg-[#FBF3E2] text-[#2F2420]">
+      {/* ฝั่งซ้าย: พื้นสีแดง + โลโก้ */}
+      <section className="bg-[#B4272B] text-[#FFF3DC] flex flex-col justify-center items-start p-8 md:p-16 gap-5">
+        <div className="flex items-center gap-3">
+          <span className="text-4xl">🐱</span>
+          <b className="text-3xl font-bold tracking-wide">MeowMoney</b>
+        </div>
+        <h1 className="text-3xl md:text-5xl font-bold leading-tight">
+          จดทุกบาท
+          <br />
+          น้องแมวช่วยดูให้
+        </h1>
+        <p className="max-w-sm opacity-90 text-base md:text-lg leading-relaxed">
+          บันทึกรายรับรายจ่าย ตั้งงบ และออมเงินตามเป้าหมาย พร้อมน้องแมวทรายที่คอยบอกว่าวันนี้คุณใช้เงินเป็นอย่างไร
+        </p>
+      </section>
+
+      {/* ฝั่งขวา: ฟอร์มเข้าสู่ระบบ / สมัครสมาชิก */}
+      <section className="flex items-center justify-center p-6 md:p-12">
+        <div className="w-full max-w-md bg-[#FFFDF8] border border-[#EADBBF] rounded-3xl p-7 shadow-sm">
+          <div className="grid grid-cols-2 bg-[#F6E8CC] rounded-full p-1 gap-1 mb-6">
+            <button
+              type="button"
+              onClick={() => {
+                setTab('login');
+                setError('');
+                setMessage('');
+              }}
+              className={`py-2.5 rounded-full font-medium transition ${
+                tab === 'login' ? 'bg-[#FFFDF8] text-[#B4272B] shadow-sm' : 'text-[#75625A]'
+              }`}
+            >
+              เข้าสู่ระบบ
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('register');
+                setError('');
+                setMessage('');
+              }}
+              className={`py-2.5 rounded-full font-medium transition ${
+                tab === 'register' ? 'bg-[#FFFDF8] text-[#B4272B] shadow-sm' : 'text-[#75625A]'
+              }`}
+            >
+              สมัครสมาชิก
+            </button>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#5C5539]">MeowMoney</h1>
-          <p className="mt-1 text-xs text-[#644F37]">
-            เข้าสู ่ระบบเพื ่อจัดการงบประมาณและน้องแมว Money Cat
+
+          {message && (
+            <div className="mb-4 rounded-xl bg-[#F6E8CC] text-[#55602B] px-4 py-3 text-sm font-medium">
+              {message}
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl bg-[#F7DEDB] text-[#861A1E] px-4 py-3 text-sm font-medium"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {tab === 'register' && (
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium mb-1.5">
+                  ชื่อที่ให้น้องแมวเรียก
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="เช่น มีมี่"
+                  className="w-full rounded-xl border border-[#EADBBF] bg-white px-4 py-2.5 outline-none focus:border-[#B4272B]"
+                />
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium mb-1.5">
+                อีเมล
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-[#EADBBF] bg-white px-4 py-2.5 outline-none focus:border-[#B4272B]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium mb-1.5">
+                {tab === 'register' ? 'รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)' : 'รหัสผ่าน'}
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                minLength={tab === 'register' ? 6 : 1}
+                autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-[#EADBBF] bg-white px-4 py-2.5 outline-none focus:border-[#B4272B]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-full bg-[#B4272B] text-[#FFF3DC] py-3 font-semibold hover:bg-[#861A1E] disabled:opacity-60 transition"
+            >
+              {loading
+                ? 'กำลังดำเนินการ...'
+                : tab === 'login'
+                  ? 'เข้าสู่ระบบ'
+                  : 'สมัครสมาชิก'}
+            </button>
+          </form>
+
+          <p className="text-center text-sm text-[#75625A] mt-5">
+            <Link href="/" className="text-[#B4272B] font-semibold hover:underline">
+              ← กลับไปดูวิธีใช้งาน
+            </Link>
           </p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#5C5539]">
-              อีเมล
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-              className="w-full rounded-xl border border-[#644F37]/30 bg-white px-3.5 py-2.5 text-sm text-[#5C5539] 
-outline-none focus:border-[#C3423C]"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#5C5539]">
-              รหัสผ่าน
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-[#644F37]/30 bg-white px-3.5 py-2.5 text-sm text-[#5C5539] 
-outline-none focus:border-[#C3423C]"
-            />
-          </div>
-          {error && (
-            <p className="rounded-xl border border-[#C3423C]/40 bg-[#C3423C]/10 px-3 py-2 text-xs font-semibold text
-[#C3423C]">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-[#C3423C] py-2.5 text-sm font-bold text-[#FEF6E1] transition 
-hover:opacity-90 disabled:opacity-60"
-          >
-            {loading ? "กาลังเข้าสู ่ระบบ..." : "เข้าสู ่ระบบ"}
-          </button>
-        </form>
-        <div className="mt-5 flex items-center justify-between border-t border-[#644F37]/15 pt-4 text-xs text
-[#644F37]">
-          <button
-            type="button"
-            onClick={() => router.push("/")}
-            className="font-semibold hover:text-[#C3423C]"
-          >
-            กลับหน้าแนะนาเว็บ
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push("/dashboard")}
-            className="font-semibold hover:text-[#C3423C]"
-          >
-            ไปหน้า Dashboard
-          </button>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
