@@ -262,7 +262,7 @@ py-3.5 shadow-sm">
             MeowMoney — เพื ่อนคู ่ใจเรื ่องการออมเงินของคุณ
           </p>
           <p className="mt-1.5 text-xs text-[#644F37]">
-            © {new Date().getFullYear()} MeowMoney. สงวนลิขสิทธิ์.
+           © 2026 MeowMoney
           </p>
           <div className="mt-4 flex justify-center gap-6 text-xs font-semibold text-[#5C5539]">
             <Link href="/login" className="hover:text-[#C3423C]">
