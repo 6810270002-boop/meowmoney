@@ -125,7 +125,6 @@ const MOODS: { mood: Mood; title: string; badge: string; desc: string; border: s
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#FFFDF8] text-[#2F2420] flex flex-col">
-      {/* แถบเมนูด้านบน */}
       <header className="sticky top-0 z-20 bg-[#FBF3E2]/95 backdrop-blur border-b border-[#EADBBF]/60">
         <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
@@ -151,12 +150,11 @@ export default function HomePage() {
             href="/login"
             className="bg-[#B4272B] text-[#FFF3DC] text-sm font-semibold px-5 py-2 rounded-full hover:bg-[#861A1E] transition shadow-sm"
           >
-            เริ่มต้นใช้งานฟรี
+            เริ่มใช้งาน
           </Link>
         </div>
       </header>
 
-      {/* ส่วนหัว Hero */}
       <section className="bg-[#F9EED7] relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-6 py-16 md:py-24 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="space-y-6 text-center md:text-left">
@@ -183,18 +181,11 @@ export default function HomePage() {
                 href="/login"
                 className="bg-[#B4272B] text-[#FFF3DC] font-semibold px-7 py-3 rounded-full hover:bg-[#861A1E] transition shadow-sm"
               >
-                สมัครใช้งานวันนี้
-              </Link>
-              <Link
-                href="/dashboard"
-                className="bg-[#FFFDF8] text-[#4E4037] border border-[#EADBBF] font-semibold px-7 py-3 rounded-full hover:border-[#B4272B] transition"
-              >
-                ทดลองดูหน้า Dashboard
+                เริ่มใช้งาน
               </Link>
             </div>
           </div>
 
-          {/* วงกลมน้องแมวทราย */}
           <div className="flex flex-col items-center justify-center">
             <div className="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-[#FBF3E2] border-4 border-white shadow-md grid place-items-center p-6">
               <SandCat mood="happy" className="w-52 h-52 sm:w-60 sm:h-60" />
@@ -205,13 +196,11 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* เส้นโค้งคั่นด้านล่าง Hero */}
         <svg viewBox="0 0 1440 70" className="w-full h-10 md:h-14 block fill-[#FFFDF8]" preserveAspectRatio="none">
           <path d="M0,35 C360,80 1080,0 1440,45 L1440,70 L0,70 Z" />
         </svg>
       </section>
 
-      {/* ส่วนที่ 2: วิธีใช้งาน 4 ขั้นตอน */}
       <section id="how-it-works" className="py-16 md:py-20 bg-[#FFFDF8]">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -240,7 +229,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ส่วนที่ 3: อารมณ์ของน้องแมว (เอาเสียงตอบรับจากผู้ใช้งานออกแล้ว) */}
       <section id="cat-moods" className="py-16 md:py-20 bg-[#FBF3E2] border-t border-[#EADBBF]/60">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -269,7 +257,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ส่วนท้าย Footer */}
       <footer className="bg-[#EFDEC0] border-t border-[#E3CFA9] py-10 text-center mt-auto">
         <div className="max-w-4xl mx-auto px-6 space-y-2.5">
           <p className="text-base font-bold text-[#4E4037]">
@@ -279,9 +266,6 @@ export default function HomePage() {
           <div className="pt-2 flex justify-center gap-6 text-xs font-medium text-[#4E4037]">
             <Link href="/login" className="hover:text-[#B4272B] transition">
               เข้าสู่ระบบ
-            </Link>
-            <Link href="/dashboard" className="hover:text-[#B4272B] transition">
-              หน้า Dashboard
             </Link>
             <a href="#how-it-works" className="hover:text-[#B4272B] transition">
               วิธีใช้งาน

@@ -12,6 +12,16 @@ const createTxSchema = z.object({
   note: z.string().trim().max(200).optional().nullable(),
   date: z.string().optional(),
 });
+const DEFAULT_INCOME_CATEGORIES = [
+  { id: "default-salary", name: "เงินเดือน", type: "INCOME", icon: "💼", color: "#2D6A4F" },
+  { id: "default-side", name: "งานเสริม", type: "INCOME", icon: "✨", color: "#9C6615" },
+  { id: "default-bonus", name: "โบนัส", type: "INCOME", icon: "🎁", color: "#D97706" },
+  { id: "default-sell", name: "ขายของ", type: "INCOME", icon: "🛍️", color: "#B45309" },
+  { id: "default-invest", name: "เงินปันผล / ลงทุน", type: "INCOME", icon: "📈", color: "#2D6A4F" },
+  { id: "default-family", name: "ครอบครัวให้", type: "INCOME", icon: "💝", color: "#C93F38" },
+  { id: "default-refund", name: "เงินคืน / แคชแบ็ก", type: "INCOME", icon: "💸", color: "#4E4C32" },
+  { id: "default-other-in", name: "รายรับอื่นๆ", type: "INCOME", icon: "💰", color: "#861A1E" },
+];
 
 export async function GET() {
   try {
@@ -33,8 +43,14 @@ export async function GET() {
       }),
     ]);
 
+        const existingNames = new Set(categories.map((c) => `${c.type}:${c.name}`));
+    const mergedCategories = [
+      ...categories,
+      ...DEFAULT_INCOME_CATEGORIES.filter((c) => !existingNames.has(`${c.type}:${c.name}`)),
+    ];
+
     return NextResponse.json({
-      categories,
+      categories: mergedCategories,
       transactions: transactions.map((t) => ({
         id: t.id,
         title: t.title,
@@ -72,13 +88,38 @@ export async function POST(req: Request) {
 
     const { title, amount, type, categoryId, note, date } = parsed.data;
 
-    // ตรวจว่าหมวดหมู่เป็นของ userId คนนี้จริง (Authorization)
-    const category = await prisma.category.findFirst({
-      where: { id: categoryId, userId },
-    });
-    if (!category) {
-      return NextResponse.json({ error: 'ไม่พบหมวดหมู่ที่เลือก' }, { status: 404 });
+     let resolvedCategoryId = categoryId;
+
+  if (resolvedCategoryId.startsWith('default-')) {
+    const preset = DEFAULT_INCOME_CATEGORIES.find((c) => c.id === resolvedCategoryId);
+    if (preset) {
+      const existingCat = await prisma.category.findFirst({
+        where: { userId, name: preset.name, type: 'INCOME' },
+      });
+      if (existingCat) {
+        resolvedCategoryId = existingCat.id;
+      } else {
+        const createdCat = await prisma.category.create({
+          data: {
+            userId,
+            name: preset.name,
+            type: 'INCOME',
+            icon: preset.icon,
+            color: preset.color,
+          },
+        });
+        resolvedCategoryId = createdCat.id;
+      }
     }
+  }
+
+  const category = await prisma.category.findFirst({
+    where: { id: resolvedCategoryId, userId },
+  });
+  if (!category) {
+    return NextResponse.json({ error: 'ไม่พบหมวดหมู่ที่เลือก' }, { status: 404 });
+  }
+
 
     const txDate = date ? new Date(`${date}T00:00:00`) : new Date();
     if (Number.isNaN(txDate.getTime())) {
@@ -93,7 +134,8 @@ export async function POST(req: Request) {
         note: note || null,
         date: txDate,
         userId,
-        categoryId,
+        categoryId: resolvedCategoryId,
+
       },
       include: { category: true },
     });
