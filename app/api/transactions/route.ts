@@ -3,7 +3,6 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 
-
 const createTxSchema = z.object({
   title: z.string().trim().min(1, 'กรุณากรอกชื่อรายการ').max(80),
   amount: z.coerce.number().positive('จำนวนเงินต้องมากกว่า 0').max(100000000),
@@ -12,15 +11,21 @@ const createTxSchema = z.object({
   note: z.string().trim().max(200).optional().nullable(),
   date: z.string().optional(),
 });
-const DEFAULT_INCOME_CATEGORIES = [
-  { id: "default-salary", name: "เงินเดือน", type: "INCOME", icon: "💼", color: "#2D6A4F" },
-  { id: "default-side", name: "งานเสริม", type: "INCOME", icon: "✨", color: "#9C6615" },
-  { id: "default-bonus", name: "โบนัส", type: "INCOME", icon: "🎁", color: "#D97706" },
-  { id: "default-sell", name: "ขายของ", type: "INCOME", icon: "🛍️", color: "#B45309" },
-  { id: "default-invest", name: "เงินปันผล / ลงทุน", type: "INCOME", icon: "📈", color: "#2D6A4F" },
-  { id: "default-family", name: "ครอบครัวให้", type: "INCOME", icon: "💝", color: "#C93F38" },
-  { id: "default-refund", name: "เงินคืน / แคชแบ็ก", type: "INCOME", icon: "💸", color: "#4E4C32" },
-  { id: "default-other-in", name: "รายรับอื่นๆ", type: "INCOME", icon: "💰", color: "#861A1E" },
+
+const DEFAULT_CATEGORIES = [
+  { id: 'default-exp-food', name: 'อาหาร', type: 'EXPENSE' as const, icon: '🍜', color: '#B4272B' },
+  { id: 'default-exp-trip', name: 'เดินทาง', type: 'EXPENSE' as const, icon: '🚌', color: '#55602B' },
+  { id: 'default-exp-shop', name: 'ช้อปปิ้ง', type: 'EXPENSE' as const, icon: '🛍️', color: '#9C6615' },
+  { id: 'default-exp-home', name: 'ที่พัก', type: 'EXPENSE' as const, icon: '🏠', color: '#861A1E' },
+  { id: 'default-exp-fun', name: 'บันเทิง', type: 'EXPENSE' as const, icon: '🍿', color: '#D97706' },
+  { id: 'default-salary', name: 'เงินเดือน', type: 'INCOME' as const, icon: '💼', color: '#2D6A4F' },
+  { id: 'default-side', name: 'งานเสริม', type: 'INCOME' as const, icon: '✨', color: '#9C6615' },
+  { id: 'default-bonus', name: 'โบนัส', type: 'INCOME' as const, icon: '🎁', color: '#D97706' },
+  { id: 'default-sell', name: 'ขายของ', type: 'INCOME' as const, icon: '🛍️', color: '#B45309' },
+  { id: 'default-invest', name: 'เงินปันผล / ลงทุน', type: 'INCOME' as const, icon: '📈', color: '#2D6A4F' },
+  { id: 'default-family', name: 'ครอบครัวให้', type: 'INCOME' as const, icon: '💝', color: '#C93F38' },
+  { id: 'default-refund', name: 'เงินคืน / แคชแบ็ก', type: 'INCOME' as const, icon: '💸', color: '#4E4C32' },
+  { id: 'default-other-in', name: 'รายรับอื่นๆ', type: 'INCOME' as const, icon: '💰', color: '#861A1E' },
 ];
 
 export async function GET() {
@@ -43,10 +48,10 @@ export async function GET() {
       }),
     ]);
 
-        const existingNames = new Set(categories.map((c) => `${c.type}:${c.name}`));
+    const existingNames = new Set(categories.map((c) => `${c.type}:${c.name}`));
     const mergedCategories = [
       ...categories,
-      ...DEFAULT_INCOME_CATEGORIES.filter((c) => !existingNames.has(`${c.type}:${c.name}`)),
+      ...DEFAULT_CATEGORIES.filter((c) => !existingNames.has(`${c.type}:${c.name}`)),
     ];
 
     return NextResponse.json({
@@ -88,38 +93,39 @@ export async function POST(req: Request) {
 
     const { title, amount, type, categoryId, note, date } = parsed.data;
 
-     let resolvedCategoryId = categoryId;
+    let resolvedCategoryId = categoryId;
 
-  if (resolvedCategoryId.startsWith('default-')) {
-    const preset = DEFAULT_INCOME_CATEGORIES.find((c) => c.id === resolvedCategoryId);
-    if (preset) {
+    if (resolvedCategoryId.startsWith('default-')) {
+      const preset = DEFAULT_CATEGORIES.find((c) => c.id === resolvedCategoryId);
+      const targetType = preset?.type ?? type;
+      const targetName = preset?.name ?? (type === 'INCOME' ? 'รายรับอื่นๆ' : 'อาหาร');
+
       const existingCat = await prisma.category.findFirst({
-        where: { userId, name: preset.name, type: 'INCOME' },
+        where: { userId, name: targetName, type: targetType },
       });
+
       if (existingCat) {
         resolvedCategoryId = existingCat.id;
       } else {
         const createdCat = await prisma.category.create({
           data: {
             userId,
-            name: preset.name,
-            type: 'INCOME',
-            icon: preset.icon,
-            color: preset.color,
+            name: targetName,
+            type: targetType,
+            icon: preset?.icon ?? (type === 'INCOME' ? '💰' : '🍜'),
+            color: preset?.color ?? (type === 'INCOME' ? '#55602B' : '#B4272B'),
           },
         });
         resolvedCategoryId = createdCat.id;
       }
     }
-  }
 
-  const category = await prisma.category.findFirst({
-    where: { id: resolvedCategoryId, userId },
-  });
-  if (!category) {
-    return NextResponse.json({ error: 'ไม่พบหมวดหมู่ที่เลือก' }, { status: 404 });
-  }
-
+    const category = await prisma.category.findFirst({
+      where: { id: resolvedCategoryId, userId },
+    });
+    if (!category) {
+      return NextResponse.json({ error: 'ไม่พบหมวดหมู่ที่เลือก' }, { status: 404 });
+    }
 
     const txDate = date ? new Date(`${date}T00:00:00`) : new Date();
     if (Number.isNaN(txDate.getTime())) {
@@ -135,7 +141,6 @@ export async function POST(req: Request) {
         date: txDate,
         userId,
         categoryId: resolvedCategoryId,
-
       },
       include: { category: true },
     });

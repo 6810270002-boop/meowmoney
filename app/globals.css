@@ -12,7 +12,7 @@
   --surface: #FFFFFF;
   --soft: #F6E8CC;
   --track: #F0E2C6;
-  --line: #EFDDC0;
+  --line: #E3CFA9;
   --ink: #2F2420;
   --muted: #7A655C;
   --brand: #B4272B;
@@ -26,6 +26,27 @@
   --btn-shadow: #861A1E;
   --lift: 0 14px 30px rgba(134, 26, 30, 0.14);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* วงกลมสีขาว + กรอบเดียวกันหมด (ไม่ใช้กรอบแดง) */
+  --cat-ring-bg: #FFFFFF;
+  --cat-ring-border: #E3CFA9;
+
+  /* การ์ด 4 อารมณ์: พื้นหลังชัด แต่กรอบเดียวกันทั้งหมด */
+  --mood-happy-bg: #D4EAD9;
+  --mood-happy-border: var(--line);
+  --mood-happy-ink: #245C3B;
+
+  --mood-interested-bg: #FBE4B4;
+  --mood-interested-border: var(--line);
+  --mood-interested-ink: #7A4B00;
+
+  --mood-sad-bg: #E5DCD5;
+  --mood-sad-border: var(--line);
+  --mood-sad-ink: #5A4942;
+
+  --mood-angry-bg: #F6C5C2;
+  --mood-angry-border: var(--line);
+  --mood-angry-ink: #861A1E;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,7 +57,7 @@
     --surface: #3A221F;
     --soft: #4A2B27;
     --track: #4A2B27;
-    --line: #503530;
+    --line: #5A3D36;
     --ink: #F8ECD6;
     --muted: #CDB8A8;
     --brand: #8F1E22;
@@ -48,7 +69,30 @@
     --focus: #FFB3AD;
     --btn-shadow: #5A1012;
     --lift: 0 14px 30px rgba(0, 0, 0, 0.35);
+
+    --cat-ring-bg: #FFFDF9;
+    --cat-ring-border: #5A3D36;
+
+    --mood-happy-bg: #244230;
+    --mood-happy-border: var(--line);
+    --mood-happy-ink: #C6EBD3;
+
+    --mood-interested-bg: #4A3818;
+    --mood-interested-border: var(--line);
+    --mood-interested-ink: #FBE0A3;
+
+    --mood-sad-bg: #3A312D;
+    --mood-sad-border: var(--line);
+    --mood-sad-ink: #E2D4CC;
+
+    --mood-angry-bg: #541F22;
+    --mood-angry-border: var(--line);
+    --mood-angry-ink: #FFD0CC;
   }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -107,6 +151,37 @@ body {
     var(--expense) 0 6px,
     var(--brand-deep) 6px 12px
   );
+}
+
+.mood-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.25s;
+}
+.mood-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--lift);
+}
+.mood-card.happy {
+  background: var(--mood-happy-bg);
+  border-color: var(--mood-happy-border);
+  color: var(--mood-happy-ink);
+}
+.mood-card.interested {
+  background: var(--mood-interested-bg);
+  border-color: var(--mood-interested-border);
+  color: var(--mood-interested-ink);
+}
+.mood-card.sad {
+  background: var(--mood-sad-bg);
+  border-color: var(--mood-sad-border);
+  color: var(--mood-sad-ink);
+}
+.mood-card.angry {
+  background: var(--mood-angry-bg);
+  border-color: var(--mood-angry-border);
+  color: var(--mood-angry-ink);
 }
 
 @keyframes mm-bob {

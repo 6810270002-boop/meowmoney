@@ -1,3 +1,4 @@
+import { Sidebar } from "./components/Sidebar";
 import type { Metadata } from "next";
 import { Prompt } from "next/font/google";
 import "./globals.css";
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th" className={prompt.variable}>
-      <body className="font-sans antialiased min-h-screen">{children}</body>
+      <body className="font-sans antialiased min-h-screen">
+        <Sidebar />
+        {children}
+      </body>
     </html>
   );
 }
